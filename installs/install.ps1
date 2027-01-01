@@ -35,6 +35,7 @@ deno install --global `
     --name bytl `
     --allow-read `
     --allow-write `
+    --allow-run `
     (Join-Path $INSTALL_DIR "cli.ts")
 
 if ($LASTEXITCODE -ne 0) {
