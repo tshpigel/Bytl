@@ -27,6 +27,7 @@ deno install --global \
     --name bytl \
     --allow-read \
     --allow-write \
-    "$INSTALL_DIR/cli.ts"
+    --allow-run \
+    "$INSTALL_DIR/installs/cli.ts"
 
 echo "Bytl installed successfully!"
