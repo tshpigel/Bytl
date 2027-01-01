@@ -6,14 +6,14 @@
 For MacOS/Linux: open Terminal and run the following commands
 ```sh
 git clone https://github.com/tshpigel/Bytl.git
-cd Bytl
+cd Bytl/installs
 bash install.sh
 ```
 
 For Windows: open PowerShell and run the following commands
 ```ps1
 git clone https://github.com/tshpigel/Bytl.git
-cd Bytl
+cd Bytl/installs
 .\install.ps1
 ```
 
