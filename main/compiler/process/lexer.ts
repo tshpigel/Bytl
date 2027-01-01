@@ -356,3 +356,4 @@ export function Lexer(code: string) : Token[] {
 }
 
 export const lexed = Lexer(CODE.replace(/\r/g, ''));
+console.dir(lexed, { depth: Infinity });
