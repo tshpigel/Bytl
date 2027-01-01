@@ -18,7 +18,6 @@ export enum TokenType {
     CollDT = 'CollectionDataType',
     JSONDT = 'JSONDataType',
     LocalDT = 'LocalizeDataType',
-    SeqDT = 'SequenceDataType',
     StringDT = 'StringDataType',
     NumDT = 'NumberDataType',
     IntDT = 'IntegerDataType',
@@ -34,6 +33,15 @@ export enum TokenType {
     ProcDT = 'ProcedureDataType',
     AssocDT = 'AssociationDataType',
     RgxDT = 'RegexDataType',
+    RelDT = 'RelativeDataType', 
+    GhostDT = 'GhostDataType', 
+    CmplxDT = 'ComplexDataType', 
+    DtypeDT = 'DtypeDataType', 
+    FtypeDT = 'FtypeDataType', 
+    RtypeDT = 'RtypeDataType', 
+    SpecDT = 'SpecialDataType', 
+    UomDT = 'UnitOfMeasurementDataType', 
+    AnonDT = 'AnonymousDataType',
     Input = 'InputDataType',
     KtypeChain = 'KineticTypeChain',
     Context = 'Context',
@@ -45,7 +53,6 @@ export enum TokenType {
     Self = 'SelfParameter',
     Exclamation = 'Exclamation',
     DeContext = 'DeContext',
-    InContext = 'InContext',
     Special = 'Special',
     LeftAngleBracket = 'LeftAngleBracket',
     RightAngleBracket = 'RightAngleBracket',
@@ -53,12 +60,12 @@ export enum TokenType {
     BaseKtypeRef = 'BaseKineticTypeReference',
     MultiArgs = 'MultipleArguments',
     AtSymbol = 'AtSymbol',
+    Unary = 'UnaryOperator',
     InfArg = 'InfiniteArguments',
     QuestionMark = 'QuestionMark',
     OptParam = 'OptionalParameter',
     ValAcc = 'ValueAccess',
     ObjAcc = 'ObjectAccess',
-    AnonmProc = 'AnonymousProcedure',
     CollDTCreate = 'CollectionDatatypeCreation',
     Hyphen = 'Hyphen',
     If = 'IfStatement',
@@ -66,6 +73,7 @@ export enum TokenType {
     Else = 'ElseStatement',
     Switch = 'SwitchStatement',
     Case = 'SwitchCase',
+    Def = 'DefaultCase',
     GTE = 'GreaterThanOrEqualTo',
     LTE = 'LessThanOrEqualTo',
     GTCase = 'GreaterThanSwitchCase',
@@ -106,7 +114,9 @@ export enum TokenType {
     Number = 'Number',
     Char = 'Character',
     Bool = 'Boolean',
-    // Nil = 'Nil',
+    Nil = 'Nil',
+    Lack = 'Lack',
+    Nothing = 'Nothing',
     Resource = 'Resource',
     Comment = 'Comment',
     RegExp = 'RegularExpression',
@@ -118,9 +128,8 @@ export enum TokenType {
     Block = 'Block',
     EBlock = 'EscapedBlock',
     CurlyBlock = 'CurlyBlock',
-    Mod = 'Modifier',
+    AssocBlock = 'AssociationBlock',
     MultiLineComment = 'MultiLineComment',
-    Between = 'InBetween',
     Continue = 'Continue',
     SystemC = 'SystemofConditionals',
     SubtypeVal = 'SubtypeValue',
@@ -132,19 +141,22 @@ export enum TokenType {
     RelCreate = 'RelativeCreation',
     SubRel = 'SubRelative',
     Space = 'Space',
-    Cycle = 'ArrayCycle',
-    For = 'ForLoop',
-    While = 'WhileLoop',
+    For = 'For',
+    While = 'While',
+    Iter = 'Iterate',
     Delimiter = 'Delimiter',
     Ref = 'Reference',
     Regress = 'Regress',
+    Jump = 'Jump',
     Power = 'Power',
+    Call = 'Call',
+    Query = 'Query',
 
 
     Assign = 'Assignment',
     CustRel = 'CustomRelative',
     Logic = 'LogicalOperator',
-    ForLoop = 'ForLoop',
+    ArithOper = 'ArithmeticOperator',
     Expr = 'Expression',
     EPG = 'Expunge',
     Lone = 'Lone',
@@ -157,10 +169,26 @@ export enum TokenType {
     Uni = 'Union',
     Int = 'Integer',
     Dec = 'Decimal',
+    Ternary = 'Ternary',
 
     TypeArr = 'TypeArray',
+    Indexing = 'Indexing',
 
-    ErrorKey = 'ErrorKey'
+    ErrorKey = 'ErrorKey',
+
+    RAccess = 'RAccess',
+    VAccess = 'VAccess',
+    PAccess = 'PAccess',
+    DAccess = 'DAccess',
+    Add = 'Add',
+    Subtract = 'Subtract',
+    Multiply = 'Multiply',
+    Divide = 'Divide',
+    Exponentiate = 'Exponentiate',
+    Modulate = 'Modulate',
+    DiviseBy = 'DiviseBy',
+    Compare = 'Comparison',
+    Combine = 'LogicalCombination'
 }
 
 export const ktypes: string[] = [
@@ -177,8 +205,10 @@ export const ktypes: string[] = [
     'arrspace',
     'instance',
     'uniq',
+    'order',
     'immute',
     'ktype',
+    'seq',
     'base',
     'usn',
     'sn',
@@ -186,8 +216,10 @@ export const ktypes: string[] = [
     'lambda',
     'lrhs',
     'r2',
-    'rec',
-    'lhs'
+    'recur',
+    'lhs',
+    'exclude', // for assoc keys
+    'ctx' // for rels
 ];
 
 export const mods: string[] = [
@@ -200,6 +232,7 @@ export const mods: string[] = [
     'each',
     'negative',
     'includekeys',
+    'includeaccs',
     'filterparamexc',
     'noaccessdupe',
     'autocast',
@@ -238,6 +271,15 @@ export const TOKENS: string[][] = [
     ['io', 'IODT'],
     ['assoc', 'AssocDT'],
     ['rgx', 'RgxDT'],
+    ['rel','RelDT'], 
+    ['gtype','GhostDT'], 
+    ['complex','CmplxDT'], 
+    ['dtype','DtypeDT'], 
+    ['ftype','FtypeDT'], 
+    ['rtype','RtypeDT'], 
+    ['special','SpecDT'], 
+    ['uom','UomDT'], 
+    ['anon','AnonDT'],
     ['!=', 'Ineq'],
     ['==', 'Equ'],
     ['=', 'AssignOper'],
@@ -248,16 +290,13 @@ export const TOKENS: string[][] = [
     ['in', 'Input'],
     [':', 'ObjAcc'],
     ['$', 'Self'],
-    ['...', 'CollDTCreate'],
-    ['..', 'AnonmProc'],
     ['.', 'KtypeChain'],
     [';;', 'FullContext'],
     [';', 'Context'],
+    ['<-', 'DeContext'],
     ['_', 'ProcAccess'],
-    ['-->', 'Lambda'],
     ['-', 'Hyphen'],
     ['&', 'And'],
-    ['||', 'BaseKtypeRef'],
     ['|', 'Or'],
     ['>=', 'GTE'],
     ['<=', 'LTE'],
@@ -270,27 +309,23 @@ export const TOKENS: string[][] = [
     ['fnc', 'FncDT'],
     ['alg', 'AlgDT'],
     ['proc', 'ProcDT'],
-    ['~', 'MultiArgs'],
+    ['~', 'Unary'],
     ['@', 'AtSymbol'],
     ['??', 'InfArg'],
     ['?', 'QuestionMark'],
     ['^', 'Power'],
     ['#', 'ValAcc'],
     ['if', 'If'],
-    ['cycle', 'Cycle'],
+    ['iter', 'Iter'],
     ['for', 'For'],
     ['while', 'While'],
     ['eif', 'ElseIf'],
     ['else', 'Else'],
     ['regress', 'Regress'],
+    ['jump', 'Jump'],
     ['switch', 'Switch'],
     ['case', 'Case'],
-    ['gte', 'GTECase'],
-    ['gt', 'GTCase'],
-    ['lte', 'LTECase'],
-    ['lt', 'LTCase'],
-    ['dvs', 'DVSCase'],
-    ['pro', 'PROCase'],
+    ['def', 'Def'],
     ['glob', 'Glob'],
     ['Event', 'Event'],
     ['Mute', 'Mute'],
@@ -311,16 +346,9 @@ export const TOKENS: string[][] = [
     ['Augment', 'Augment'],
     ['Serialize', 'Serialize'],
     ['Coerce', 'Coerce'],
-    ['SC', 'ScCast'],
-    ['ARR', 'ArrCast'],
-    ['CHAR', 'CharCast'],
-    ['INT', 'IntCast'],
-    ['BOOL', 'BoolCast'],
     ['C0', 'Code0'],
-    // ['nil', 'Nil'],
-    ['bet', 'Between'],
     ['cont', 'Continue'],
-    ['sysc', 'SystemC']
+    ['sysc', 'SystemC'],
 ];
 
 export type NthD<T> = (T | NthD<T>)[];
@@ -343,6 +371,27 @@ export function valToType(ptype: string, val: string): string {
         case "Character":
         default: return val;
     }
+} 
+export const attbtco: Record<string, string> = { 
+    'Number': 'num', 'Integer': 'int', 'Decimal': 'dec', 'String': 'sc', 'Character': 'char',
+    'Array': 'arr', 'Vector': 'vect', 'Collection': 'coll', 'Union': 'uni', 'Input': 'in',
+    'Association': 'assoc', 'Procedure': 'proc', 'Algorithm': 'alg', 'Function': 'fnc', 
+    'Boolean': 'bool', 'Special': 'special', 'Resource': 'res', 'Ambiguous': 'ambg', 'Value': 'val',
+    'Anonymous': 'anon', 'CodeMacro': 'cmacro', 'Regex': 'rgx', 'UnitOfMeasurement': 'uom', 
+    'Relative': 'rel', 'Ghost': 'gtype', 'Complex': 'complex', 'Dtype': 'dtype', 'Ftype': 'ftype', 'Rtype': 'rtype'
+}; export const bttatco: Record<string, string> = { 
+    'num': 'Number', 'int': 'Integer', 'dec': 'Decimal', 'sc': 'String', 'char': 'Character',
+    'arr': 'Array', 'vect': 'Vector', 'coll': 'Collection', 'uni': 'Union', 'in': 'Input',
+    'assoc': 'Association', 'proc': 'Procedure', 'alg': 'Algorithm', 'fnc': 'Function', 
+    'bool': 'Boolean', 'special': 'Special', 'rgx': 'RegularExpression', 'res': 'Resource', 
+    'cmacro': 'CodeMacro', 'uom': 'UnitOfMeasurement', 'ambg': 'Ambiguous', 'val': 'Value',
+    'anon': 'Anonymous', 'rel': 'Relative', 'gtype': 'Ghost', 'complex': 'Complex', 
+    'dtype': 'Dtype', 'ftype': 'Ftype', 'rtype': 'Rtype'
+}; 
+export function attbtc(astType: string) { // AST-Type to Bytl-Type conversion
+    return attbtco[astType];
+} export function bttatc(bytlType: string) { // Bytl-Type to AST-Type conversion
+    return bttatco[bytlType];
 }
 
 export type Type = { trueType: string, nrquo?: boolean, rest: { bytlType: string, parentType: string }, regex?: RegExp };
@@ -357,34 +406,58 @@ export const Types: Type[] = [
     { trueType: 'Array', rest: { bytlType: 'Arr', parentType: 'Array' } },
     { trueType: 'Vector', rest: { bytlType: 'Vect', parentType: 'Array' } },
     { trueType: 'Nil', nrquo: true, rest: { bytlType: 'Nil', parentType: 'Nil' }, regex: /^nil$/ },
-    { trueType: 'CodeMacro', nrquo: true, rest: { bytlType: 'CodeMacro', parentType: 'CodeMacro' }, regex: /^cmacro$/ }
+    { trueType: 'CodeMacro', nrquo: true, rest: { bytlType: 'Cmacro', parentType: 'CodeMacro' }, regex: /^c\{.*\}$/ }
 ];
+
+// the type hierarchy: every type with the types it sits under (a merged type sits under multiple)
+export const HIERARCHY: { [type: string]: string[] } = {
+    Integer: ['Number'], Decimal: ['Number'], UnitOfMeasurement: ['Number', 'Special'],
+    Character: ['String'], Union: ['Ambiguous'],
+    Vector: ['Array'], Collection: ['Array'], JSON: ['Array'], Association: ['Array', 'Relative'],
+    Regex: ['Special'], CodeMacro: ['Special'],
+    Function: ['Procedure'], Algorithm: ['Procedure'], Anonymous: ['Procedure'],
+    Ghost: ['Complex'], Dtype: ['Ghost'], Ftype: ['Ghost'], Rtype: ['Ghost']
+}; export const ABSTRACT = new Set(['Complex', 'Ghost', 'Dtype', 'Ftype', 'Rtype']);
+
+export type arg = {
+    type: Complex,
+    mods: Set<string>,
+    name: string,
+    defVal?: AST<TokenType>[]
+};
 
 export interface Complex {
     type: string,
     ktypes?: {
         t: string,
-        p?: Token[]
+        p?: Token[],
+        args?: arg[]
     }[],
     etypes?: Complex[],
-    vfilter?: {[TokenType.Expr]: Expression}[]
+    args?: arg[],
+    rel?: string,
+    vfilter?: { [TokenType.Expr]: Expression }[]
 }
 
 export type AllTokens<T extends TokenType> = TokenNode<T> | TokenValueNode<T> | TokenMultiValueNode<T>;
 export type ParseKey<T extends TokenType> = NthD<AllTokens<T>> | AllTokens<T>;
 export type LC = { l: number, c: number };
+export type ASTExpr = AST<TokenType>[];
 
 export type Assign = {
     name: { n: string } & LC,
     ctype: { m: Complex } & LC,
-    val: Token | Expression
+    val: AST<TokenType>[],
+    glob?: boolean
 }; export type Orp = {
     name?: string,
     vals: unknown[]
 }; export type Association = {
-    name: string
-}; export type Print = {
-    args: ({ value: string | Expression } & LC)[]
+    labels: string[],
+    entries: AST<TokenType>[][][]
+}; export type AssocSignature = [string, string][]; // [type, name][]
+export type Print = {
+    args: AST<TokenType>[][]
 }; export type IfStatement = {
     condition: AST<TokenType>[]
     block: AST<TokenType>[]
@@ -393,61 +466,212 @@ export type ElseStatement = {
     block: AST<TokenType>[]
 }; export type LogicalOperator = {
     type: string
+}; export type ArithmeticOperator = {
+    type: string,
 }; export type relbase<T extends Omit<Assign, "val"> | never> = {
     name: string,
     value?: string | AST<TokenType>[],
     dtype?: Pick<Assign, "ctype">,
-    args?: T[]
+    args?: arg[]
 }; export type CustomRelative = {
     name: string,
     param?: {
         rtype: string,
-        name: string
-    }
+        name: string,
+        ctype?: Complex
+    },
+    parent: string,
+    ext?: '+' | '=',
+    opaque?: true,
+    layer?: string,
+    etypes?: { name: string, mod?: '?' | '??' }[],
     consts?: relbase<never>[],
     procs?: relbase<Omit<Assign, "val">>[],
     subrels?: Omit<CustomRelative, "param">[]
 }; export type Ternary = {
-    lhs: Expression,
     if: Expression,
+    action: Expression,
+    elseifs?: Expression[],
     else: Expression
-}; export type Expunge = {
-    args: ({ value: string } & LC)[]
 }; export type Lone = { value: string };
 export type For = {
-    iters: string,
-    action: AST<TokenType>[],
     name?: string,
-    condition?: AST<TokenType>[],
-    change?: number
-};
 
+    init?: AST<TokenType>[],
+    condition?: AST<TokenType>[],
+
+    from?: AST<TokenType>[],
+    to?: AST<TokenType>[],
+    step?: AST<TokenType>[],
+
+    action: AST<TokenType>[],
+}; export type While = {
+    condition: AST<TokenType>[],
+    action: AST<TokenType>[],
+}; export type Iter = {
+    iterable: AST<TokenType>[],
+    names: string[],
+    action: AST<TokenType>[]
+}
+
+export type Procedure = {
+    args?: {
+        type: Complex,
+        mods: string[],
+        name: string
+    }[],
+    act: AST<TokenType>[]
+}; 
+export type Arr = { values: AST<TokenType>[][] };
+export type Variable = {
+    name: string,
+    type: string
+}; 
+export type Indexing = {
+    arr: AST<TokenType>[],
+    vals: AST<TokenType>[]
+};
+export type Call = {
+    name: string,
+    left: AST<TokenType>[][],
+    right: AST<TokenType>[][]
+};
+export type Access = {
+    type: 'R' | 'V' | 'P' | 'D',
+    main: AST<TokenType>,
+    sub: AST<TokenType> 
+}; export type Exponentiate = {
+    base: AST<TokenType>,
+    expo: AST<TokenType>
+}; export type Add = {
+    left: AST<TokenType>,
+    right: AST<TokenType>
+}; export type Subtract = {
+    subtractor: AST<TokenType>,
+    subtractee: AST<TokenType>
+}; export type Multiply = {
+    left: AST<TokenType>,
+    right: AST<TokenType>
+}; export type Divide = {
+    divisor: AST<TokenType>,
+    dividee: AST<TokenType>
+}; export type Modulate = {
+    divisor: AST<TokenType>,
+    factor: AST<TokenType>
+}; export type DiviseBy = {
+    divisor: AST<TokenType>,
+    factor: AST<TokenType>
+}; export type ProceduralReturn = {
+    return: AST<TokenType>[]
+}; export type Nothing = 'Lack' | 'Nil';
+
+export const OperFEA = ['Plus', 'Hyphen', 'Asterisk', 'ForwardSlash', 'And', 'Or', 'Modu', 'LeftAngleBracket', 
+                        'RightAngleBracket', 'ObjAcc', 'ValAcc', 'Equ', 'Ineq', 'Array', 'Power',
+                        'GreaterThanOrEqualTo', 'LessThanOrEqualTo', 'DivisibleBy'] as const;
 type OperFE = TokenNode<TokenType.Plus> | TokenNode<TokenType.Hyphen> | TokenNode<TokenType.Asterisk> | 
 TokenNode<TokenType.ForwardSlash> | TokenNode<TokenType.And> | TokenNode<TokenType.Or> | TokenNode<TokenType.Modu> |
 TokenNode<TokenType.LeftAngleBracket> | TokenNode<TokenType.RightAngleBracket> | TokenNode<TokenType.ObjAcc> | 
-TokenNode<TokenType.ProcAccess> | TokenNode<TokenType.ValAcc> | TokenNode<TokenType.Equ> | TokenNode<TokenType.Ineq> | TokenNode<TokenType.Comma> | TokenNode<TokenType.KtypeChain> | TokenNode<TokenType.Context> |
-TokenMultiValueNode<TokenType.Array>;
-type ValueFE = TokenMultiValueNode<TokenType> | TokenValueNode<TokenType> | TokenNode<TokenType.Literal> | 
-TokenNode<TokenType.Self>;
+TokenNode<TokenType.ProcAccess> | TokenNode<TokenType.ValAcc> | TokenNode<TokenType.Equ> | TokenNode<TokenType.Ineq> | 
+TokenNode<TokenType.Comma> | TokenNode<TokenType.KtypeChain> | TokenNode<TokenType.Context> | TokenMultiValueNode<TokenType.Array> |
+TokenNode<TokenType.Power>;
+type ValueFE =  TokenMultiValueNode<TokenType> | TokenValueNode<TokenType> | 
+                TokenValueNode<TokenType.Self> | TokenNode<TokenType.Literal> |
+                TokenNode<TokenType.Nothing> | TokenValueNode<TokenType.Nil> | TokenValueNode<TokenType.Lack>;
 
-export type Expression = (ValueFE | OperFE)[];
-export const VListFE: string[] = ['array', 'block', 'association', 'number', 'string', 'boolean', 'nil', 'regularexpression',
-'character', 'resource', 'procedure', 'literal', 'block', 'curlyblock', 'kinetictypechain', 'modifier', 'selfparameter'];
-export const OListFE: string[] = ['plus', 'hyphen', 'asterisk', 'forwardslash', 'and', 'or', 'modulo', 'leftanglebracket',
-'rightanglebracket', 'objectaccess', 'procedureaccess', 'valueaccess', 'equality', 'inequality', 'separation', 
-'kinetictypevalue', 'context', 'exclamation', 'array'];
+export type Expression = (ValueFE | OperFE | AST<TokenType.Call>)[];
+export const VListFE: string[] = ['array', 'block', 'associationblock', 'association', 'number', 'string', 'boolean', 'nothing', 'nil', 'lack', 
+    'regularexpression', 'character', 'resource', 'procedure', 'literal', 'block', 'curlyblock', 'kinetictypechain', 'escapedblock', 'special', 'selfparameter'];
+export const OListFE: string[] = ['plus', 'hyphen', 'asterisk', 'forwardslash', 'and', 'or', 'modulo', 'leftanglebracket', 'atsymbol',
+'rightanglebracket', 'objectaccess', 'procedureaccess', 'valueaccess', 'equality', 'inequality', 'divisibleby', 'greaterthanorequalto', 
+'lessthanorequalto', 'kinetictypevalue', 'context', 'exclamation', 'indexing', 'power', 'questionmark'];
 export const FListFE: string[] = VListFE.concat(OListFE);
+
+export type PET = 'Number' | 'String' | 'Array' | 'Association' | 'Boolean' | 'Literal' | 'Relative' | 'Procedure';
+
+export type OpSpec = { node: string, l: string, r: string, key: string, verb: string, kind: 'access' | 'arith' | 'compare' | 'combine' | 'query', acc?: string };
+export const OPS: Record<string, OpSpec> = {
+    ObjectAccess:    { node: TokenType.RAccess, l: 'main', r: 'sub', key: 'ObjAcc', verb: 'access', kind: 'access', acc: 'R' },
+    ValueAccess:     { node: TokenType.VAccess, l: 'main', r: 'sub', key: 'ValAcc', verb: 'access', kind: 'access', acc: 'V' },
+    ProcedureAccess: { node: TokenType.PAccess, l: 'main', r: 'sub', key: 'ProcAcc', verb: 'access', kind: 'access', acc: 'P' },
+    DeContext:       { node: TokenType.DAccess, l: 'main', r: 'sub', key: 'DeContext', verb: 'access', kind: 'access', acc: 'D' },
+    AtSymbol:        { node: TokenType.Query, l: 'main', r: 'keys', key: 'AtSymbol', verb: 'query', kind: 'query' },
+    Power:           { node: TokenType.Exponentiate, l: 'base', r: 'expo', key: 'Power', verb: 'exponentiate', kind: 'arith' },
+    Modulo:          { node: TokenType.Modulate, l: 'divisor', r: 'factor', key: 'Modu', verb: 'modulate', kind: 'arith' },
+    DivisibleBy:     { node: TokenType.DiviseBy, l: 'divisor', r: 'factor', key: 'DivisibleBy', verb: 'check the divisibility of', kind: 'arith' },
+    Asterisk:        { node: TokenType.Multiply, l: 'left', r: 'right', key: 'Asterisk', verb: 'multiply', kind: 'arith' },
+    ForwardSlash:    { node: TokenType.Divide, l: 'divisor', r: 'dividee', key: 'ForwardSlash', verb: 'divide', kind: 'arith' },
+    Plus:            { node: TokenType.Add, l: 'left', r: 'right', key: 'Plus', verb: 'add', kind: 'arith' },
+    Hyphen:          { node: TokenType.Subtract, l: 'subtractor', r: 'subtractee', key: 'Hyphen', verb: 'subtract', kind: 'arith' },
+    GreaterThanOrEqualTo: { node: TokenType.Compare, l: 'left', r: 'right', key: 'GreaterThanOrEqualTo', verb: 'compare', kind: 'compare' },
+    LessThanOrEqualTo:    { node: TokenType.Compare, l: 'left', r: 'right', key: 'LessThanOrEqualTo', verb: 'compare', kind: 'compare' },
+    RightAngleBracket:    { node: TokenType.Compare, l: 'left', r: 'right', key: 'RightAngleBracket', verb: 'compare', kind: 'compare' },
+    LeftAngleBracket:     { node: TokenType.Compare, l: 'left', r: 'right', key: 'LeftAngleBracket', verb: 'compare', kind: 'compare' },
+    Equality:        { node: TokenType.Compare, l: 'left', r: 'right', key: 'Equ', verb: 'compare', kind: 'compare' },
+    Inequality:      { node: TokenType.Compare, l: 'left', r: 'right', key: 'Ineq', verb: 'compare', kind: 'compare' },
+    And:             { node: TokenType.Combine, l: 'left', r: 'right', key: 'And', verb: 'combine', kind: 'combine' },
+    Or:              { node: TokenType.Combine, l: 'left', r: 'right', key: 'Or', verb: 'combine', kind: 'combine' }
+};
+// highest precedence first; operators within one level fold left to right
+export const LEVELS: string[][] = [
+    ['ObjectAccess', 'ValueAccess', 'ProcedureAccess', 'DeContext', 'AtSymbol'],
+    ['Power'],
+    ['Modulo', 'DivisibleBy'],
+    ['Asterisk', 'ForwardSlash'],
+    ['Plus', 'Hyphen'],
+    ['GreaterThanOrEqualTo', 'LessThanOrEqualTo', 'RightAngleBracket', 'LeftAngleBracket', 'Equality', 'Inequality'],
+    ['And'],
+    ['Or']
+];
 
 export type AST<T extends TokenType> = {
     [k in T as string]?: 
         (   Assign | Orp | Print | IfStatement | LogicalOperator | ElseStatement | CustomRelative | 
-            Expression | Expunge | Lone | For   )
-        & LC
+            Expression | Variable | Lone | Procedure | Arr | Indexing | ArithmeticOperator | Add |
+            Call | Access | Exponentiate | Subtract | Multiply | Divide | Modulate | DiviseBy |
+            ProceduralReturn | For | While | Iter | Association )
+        & LC & { rt?: PET }
 };
 
 export function Null<T>(u: unknown): T {
     if(u === null || u === undefined) throw new Error('Variable is null');
     else return u as T;
+}
+
+export function literalCheck<T extends TokenType>(node: AST<T>): string | void {
+    function literalError(): void { throw Error('Invalid literal'); }
+    if(Object.keys(node).length === 1) {
+        const ovn0 = Object.values(node)[0];
+        if(typeof ovn0 === 'string') {
+            if(['String', 'Number'].includes(ovn0)) return ovn0;
+            else literalError();
+        } else literalError();
+    } else literalError();
+} export function literalConversion(literalValue: string): string {
+    for(const r of Types.filter(e => e?.regex)) {
+        if(r.regex?.test(literalValue)) {
+            return r.rest.parentType;
+        }
+    } return '';
+}
+
+export function pType(type: string) {
+    const tm: { [k: string]: string } = {
+        'Integer': 'Number',
+        'Decimal': 'Number',
+
+        'Character': 'String',
+
+        'Algorithm': 'Procedure',
+        'Function': 'Procedure',
+        'Anonymous': 'Procedure',
+
+        'Vector': 'Array',
+        'Collection': 'Array',
+
+        'Union': '*'
+    };
+
+    return tm[type] ?? type;
 }
 
 export type ParseType = Assign | Orp | Print;
@@ -464,11 +688,11 @@ export const Primitives: string[] = [
     'Boolean',
     'String',
     'Character',
-    'RegularExpression',
     'Association',
     'Procedure',
     'Function',
-    'Algorithm'
+    'Algorithm',
+    'Anonymous'
 ];
 
 export const DataTypes: string[] = [
@@ -490,8 +714,6 @@ export const DataTypes: string[] = [
     'comm',
     'assoc',
     'rgx',
-    'mod',
-    'nil',
     'bool',
     'res'
 ];
@@ -499,6 +721,9 @@ export const DataTypes: string[] = [
 export type Token = 
     TokenNode<TokenType.AssignOper> | 
     TokenNode<TokenType.ValDT> |
+    TokenNode<TokenType.For> |
+    TokenNode<TokenType.While> |
+    TokenNode<TokenType.Iter> |
     TokenNode<TokenType.Delimiter> |
     TokenNode<TokenType.Plus> | 
     TokenNode<TokenType.Asterisk> |
@@ -529,18 +754,21 @@ export type Token =
     TokenNode<TokenType.ProcAccess> |
     TokenNode<TokenType.Lambda> |
     TokenNode<TokenType.Regress> |
+    TokenNode<TokenType.Jump> |
     TokenNode<TokenType.And> |
     TokenNode<TokenType.Or> |
     TokenNode<TokenType.Exclamation> |
     TokenNode<TokenType.LeftAngleBracket> |
+    TokenNode<TokenType.RightAngleBracket> |
     TokenNode<TokenType.RightSquareBracket> |
     TokenNode<TokenType.BaseKtypeRef> |
     TokenNode<TokenType.MultiArgs> |
     TokenNode<TokenType.AtSymbol> |
     TokenNode<TokenType.OptParam> |
+    TokenNode<TokenType.ArithOper> |
     TokenNode<TokenType.ValAcc> |
     TokenNode<TokenType.ObjAcc> |
-    TokenNode<TokenType.AnonmProc> |
+    TokenNode<TokenType.DeContext> |
     TokenNode<TokenType.CollDTCreate> |
     TokenNode<TokenType.Hyphen> |
     TokenNode<TokenType.If> |
@@ -548,12 +776,7 @@ export type Token =
     TokenNode<TokenType.Else> |
     TokenNode<TokenType.Switch> |
     TokenNode<TokenType.Case> |
-    TokenNode<TokenType.GTCase> |
-    TokenNode<TokenType.GTECase> |
-    TokenNode<TokenType.LTCase> |
-    TokenNode<TokenType.LTECase> |
-    TokenNode<TokenType.DVSCase> |
-    TokenNode<TokenType.PROCase> |
+    TokenNode<TokenType.Def> |
     TokenNode<TokenType.Self> |
     TokenNode<TokenType.Glob> |
     TokenNode<TokenType.Event> |
@@ -582,8 +805,6 @@ export type Token =
     TokenNode<TokenType.IntCast> |
     TokenNode<TokenType.BoolCast> |
     TokenNode<TokenType.Code0> |
-    // TokenNode<TokenType.Nil> |
-    TokenNode<TokenType.Between> |
     TokenNode<TokenType.Continue> |
     TokenNode<TokenType.SystemC> |
     TokenNode<TokenType.QuestionMark> |
@@ -596,14 +817,16 @@ export type Token =
 
     TokenMultiValueNode<TokenType.Array> |
     TokenMultiValueNode<TokenType.Block> |
-    TokenMultiValueNode<TokenType.Mod> |
     TokenMultiValueNode<TokenType.EBlock> |
     TokenMultiValueNode<TokenType.CurlyBlock> |
+    TokenMultiValueNode<TokenType.AssocBlock> |
     TokenMultiValueNode<TokenType.Association> |
     TokenMultiValueNode<TokenType.TypeArr> |
+    TokenMultiValueNode<TokenType.Indexing> |
     TokenMultiValueNode<TokenType.RelCreate> |
     TokenMultiValueNode<TokenType.SubRel> |
     TokenMultiValueNode<TokenType.Cmacro> | 
+    TokenMultiValueNode<TokenType.Ternary> |
 
     TokenValueNode<TokenType.String> |
     TokenValueNode<TokenType.RegExp> |
@@ -614,13 +837,15 @@ export type Token =
     TokenValueNode<TokenType.Resource> |
     TokenValueNode<TokenType.IOStream> |
     TokenValueNode<TokenType.Procedure> |
-    TokenValueNode<TokenType.Mod> |
     TokenValueNode<TokenType.MultiLineComment> |
     TokenValueNode<TokenType.KtypeVal> |
     TokenValueNode<TokenType.SubtypeVal> |
     TokenValueNode<TokenType.MacVar> |
     TokenValueNode<TokenType.Ref> |
-    TokenValueNode<TokenType.Literal>;
+    TokenValueNode<TokenType.Literal> |
+    TokenValueNode<TokenType.Nothing> |
+    TokenValueNode<TokenType.Nil> | 
+    TokenValueNode<TokenType.Lack>;
     
     
 export type PToken = 
