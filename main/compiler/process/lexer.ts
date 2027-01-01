@@ -1,15 +1,15 @@
 import type { Token, NthD } from "../misc/general/tokens.ts";
-import { TOKENMAP, TokenType, ktypes, mods } from "../misc/general/tokens.ts";
+import { TOKENMAP, TokenType, ktypes } from "../misc/general/tokens.ts";
 import { lookAheadStr, lookAheadReg, lookBehindReg } from "../misc/general/looks.ts";
 import { exception, Exceptions } from "../misc/exceptions.ts";
 
 export const fname = `${Deno.args[0]}.bytl`;
 export const CODE = new TextDecoder('utf-8').decode(await Deno.readFile(fname));
-const lines: string[] = CODE.split(/\r|\n\r?/);
 
 let inRelCrt = false;
 let ln = 1;
 let col = 1;
+
 export function Lexer(code: string) : Token[] {
     function excLex(t: keyof typeof Exceptions, args: string[], l: number, c: number, rgx = /[^\W_]/): void {
         exception(t, args, l, c, code, 'Lex', rgx);
@@ -19,14 +19,10 @@ export function Lexer(code: string) : Token[] {
     let curPos = 0;
     function cadd(val: number): void { curPos += val; col += val; }
 
-    const valTokens: string[][] = [['String', `"`], ['Char', `'`]];
-    const valsTokens: string[][] = [['Array', `[`]];
-    const voidTokens: string[][] = [];
-    const ignoreTokens: string[][] = [];
-
-    function nested(opening: string, closing: string, addToCurPos: (value: number) => void, propName: 'Array' | 'Block' | 'EBlock' | 'CurlyBlock' | 'SubRel' | 'TypeArr'): void {
-        const bucket = lookAheadReg(code, new RegExp(`[^\\${closing}]`), curPos);
+    function nested(opening: string, closing: string, addToCurPos: (value: number) => void, propName: 'Array' | 'Block' | 'EBlock' | 'CurlyBlock' | 'SubRel' | 'TypeArr' | 'Indexing', fullrgx = false): void {
+        const bucket = lookAheadReg(code, new RegExp(fullrgx ? closing : `[^\\${closing}]`), curPos);
         const bi: number = bucket.indexOf(opening);
+        const [bl, bc] = [ln, col]; // where the block's content starts
         if(bi > -1 && opening !== "") {
             let nestCount = 1;
             const nestIndex: number[] = [];
@@ -40,43 +36,88 @@ export function Lexer(code: string) : Token[] {
                 }
                 addToCurPos(1);
             }
+            if (nestCount > 0) 
+                excLex("UnclosedBracket", [opening], bl, bc - 1);
             const cni: number[] = [nestIndex[0], nestIndex.slice(-1)[0]];
             output.push({
                 type: TokenType[propName],
-                vals: Lexer(code.slice(cni[0] - lookBehindReg(code, new RegExp(`[^\\${opening}]`), cni[0] - 1).length, cni[1])),
-                ln, col
+                vals: Lexer(code.slice(cni[0] - lookBehindReg(code, new RegExp(fullrgx ? opening : `[^\\${opening}]`), cni[0] - 1).length, cni[1])),
+                ln: bl, col: bc - 1
             });
+            col++; // closing bracket
         } else {
+            if (!fullrgx && code[curPos + bucket.length] !== closing) 
+                excLex("UnclosedBracket", [opening], bl, bc - 1);
             output.push({
                 type: TokenType[propName],
                 vals: Lexer(bucket.join('')),
-                ln, col
+                ln: bl, col: bc - 1
             });
-            addToCurPos(bucket.length + 1);
+            curPos += bucket.length + 1;
+            col++;
         }
     }
 
     function special(name: 'RegExp' | 'Cmacro') {
+        const [sl, sc] = [ln, col];
         cadd(2);
         const bucket: string[] = lookAheadReg(code, /(?<=\\)\}|[^}]/, curPos);
+        const [cl, cc] = [ln, col];
         if(name === 'RegExp')
             output.push({
                 type: TokenType.RegExp,
                 val: bucket.join('').trim(),
-                ln, col
+                ln: sl, col: sc
             });
         else if (name === 'Cmacro') 
             output.push({
                 type: TokenType.Cmacro,
                 vals: Lexer(bucket.join('').trim()),
-                ln, col
-            })
-        cadd(bucket.length + 1);
+                ln: sl, col: sc
+            });
+
+        const skipped = bucket.join('');
+        const nl = skipped.split('\n').length - 1;
+        ln = cl + nl;
+        col = nl > 0 ? skipped.length - skipped.lastIndexOf('\n') : cc + skipped.length;
+        curPos += bucket.length + 1;
+        col++;
+    }
+
+    function assocBlock() {
+        cadd(1);
+        let depth = 1;
+        let i = curPos;
+        while(i < code.length) {
+            const cur = code[i];
+            if(cur === "'" || cur === '"') {
+                i++;
+                while(i < code.length && code[i] !== cur)
+                    i += code[i] === '\\' ? 2 : 1;
+                i++;
+            } else if (cur === '[' && code[i + 1] === ':') { 
+                depth++; 
+                i += 2; 
+            } else if (cur === ':' && code[i + 1] === ']') { 
+                if(--depth === 0) 
+                    break; 
+                i += 2; 
+            } else i++;
+        }
+
+        if(depth > 0) excLex("UnclosedBracket", ['[:'], ln, col);
+        const within = code.slice(curPos, i);
+        const [l, c] = [ln, col];
+        const vals = Lexer(within);
+        output.push({
+            type: TokenType.AssocBlock,
+            vals, ln: l, col: c
+        });
+        curPos = i + 2;
+        col += 2;
     }
 
     while(curPos < code.length) {
-        if(lines[ln - 1] + lines[ln] === '') { ln += 2; continue; }
-
         const EOF = !code[curPos];
         const curToken = code[curPos];
         if(curToken === ' ' && curToken + code.slice(curPos, curPos + 2) !== '   ') {
@@ -90,7 +131,7 @@ export function Lexer(code: string) : Token[] {
             output.push({
                 type: TokenType.String,
                 val: bucket.join(''),
-                ln, col
+                ln, col: col - 1
             });
 
             cadd(bucket.length + 1);
@@ -98,6 +139,8 @@ export function Lexer(code: string) : Token[] {
         } else if (curToken === `'`) {
             cadd(1);
             const bucket = lookAheadReg(code, /[^']/, curPos);
+            if (bucket.length > 1 && !/\\./.test(bucket.join('')))
+                excLex("SingleQuotedString", [], ln, col - 1, /[^']/);
             output.push({
                 type: TokenType.Char,
                 val: bucket.join(''),
@@ -105,64 +148,47 @@ export function Lexer(code: string) : Token[] {
             });
             cadd(bucket.length + 1);
             continue; 
-        } else if ([curToken, code[curPos + 1]].every(e => e === `_`)) {
-            cadd(2); 
-            const bucket = lookAheadReg(code, /[^\n]/, curPos);
-            cadd(bucket.length + 1);
-            ln++; col = 1;
+        } else if (curToken === '^' && code[curPos - 1] && code[curPos - 1] === '^') {
+            output.pop();
+            const bucket = lookAheadReg(code, /./, curPos);
+            cadd(bucket.length);
             continue;
         } else if (curToken === `[`) {
-            const os0: string = (output[output.length - 1] ?? {type:''}).type;
-            const type = os0 !== 'KineticTypeValue' && os0.slice(-8) !== 'DataType' ? 'Array' : 'TypeArr';
             cadd(1);
-            nested('[', ']', cadd, type);
+            if (code[curPos] === ':') { assocBlock(); continue; }
+
+            const last = output?.[output.length - 1];
+            const os0: string = (last ?? {type:''}).type;
+            
+            const type = os0.slice(-8) !== 'DataType' ? 'Array' : 'TypeArr';
+            nested('[', ']', cadd, /[\s(\[{*@?]/.test(code[curPos - 2]) || !last || last?.type.includes("DataType") ? type : 'Indexing');
             continue;
         } else if (curToken === `(`) {
             cadd(1);
-            if(output[output.length - 1] && output[output.length - 1].type === 'Backslash') {
+            if(output[output.length - 1] && output?.[output.length - 1]?.type === 'Backslash') {
                 output.pop();
                 nested('(', ')', cadd, 'EBlock');
             } else nested('(', ')', cadd, 'Block');
             continue;
-        } else if (curToken === `!` && code[curPos + 1] === `@`) {
-            cadd(2);
+        } else if (curToken === `\``) {
+            cadd(1);
             let matched = false;
             while(curPos < code.length && !matched) {
                 cadd(1);
-                if(code[curPos] === '\n') { ln++; col = 1;}
-                else if(code[curPos] === `@` && code[curPos + 1] === `!`) {
+                if(code[curPos] === '\n') { ln++; col = 1; }
+                else if (code[curPos] === `\``) {
                     matched = true;
-                    cadd(2);
+                    cadd(1);
                 }
             }
             continue;
-        } else if (curToken === `{`) {
+        }
+        else if (curToken === `{`) {
             cadd(1);
             if(code[curPos] !== `{`) nested('{', '}', cadd, 'CurlyBlock');
-            else {
-                const bucket1 = lookAheadReg(code, /[^\}]/, curPos);
-                const bucket2 = lookAheadReg(code, /[^\}]/, curPos + bucket1.length + 1);
-                const mod = bucket1.slice(1).join('').trim();
-                if(!mods.includes(mod.toLowerCase())) excLex("InexistentMod", [mod], ln, col + 1);
-                if(mod.toUpperCase() !== mod) excLex("InvalidModCase", [], ln, col + 1);
-                if(code[curPos + bucket1.length + 1] === `}`) {
-                    output.push({
-                        type: TokenType.Mod,
-                        val: mod,
-                        ln, col
-                    });
-                    
-                } else {
-                    output.push({
-                        type: TokenType.Mod,
-                        vals: Lexer(bucket2.join('')),
-                        ln, col
-                    })
-                }
-                cadd(bucket1.length + bucket2.length + 2);
-            }
             continue;
-        } else if (curToken === 'r' && code[curPos + 1] === '{') {
+        } 
+        else if (curToken === 'r' && code[curPos + 1] === '{') {
             special('RegExp');
             continue;
         } else if (curToken === 'c' && code[curPos + 1] === '{') {
@@ -173,22 +199,71 @@ export function Lexer(code: string) : Token[] {
             }
             special('Cmacro');
             continue;
-        } else if (curToken === ':' && inRelCrt) {
+        } else if (curToken === ':' && code[curPos + 1] !== ':' && output.findLast(t => t.type !== 'Space')?.type === 'AssignmentOperator') {
+            cadd(1);
+            const was = inRelCrt;
+            inRelCrt = true;
+            nested(":", ";", cadd, "SubRel");
+            inRelCrt = was;
+            continue;
+        } else if ((curToken === '\\' && code[curPos + 1] === ':' && code[curPos + 2] !== ':') || 
+                (curToken === ':' && code[curPos + 1] !== ':' && output.findLast(t => t.type !== 'Space')?.type === 'AssignmentOperator') || 
+                (curToken === ':' && code[curPos + 1] !== ':' && inRelCrt && ['LineBreak', 'Delimiter', undefined].includes(output.findLast(t => t.type !== 'Space')?.type))) {
+            const [bl, bc] = [ln, col];
+            cadd(curToken === '\\' ? 2 : 1);
+            let i = curPos, brackets = 0, open = 1;
+            const atLineStart = (k: number): boolean => {
+                let j = k - 1;
+                while (j >= curPos && (code[j] === ' ' || code[j] === '\t')) j--;
+                return j < curPos || code[j] === '\n' || (code[j] === '\\' && code[j - 1] === '\\');
+            };
+            for (; i < code.length && open > 0; i++) {
+                const ch = code[i];
+                if (ch === '"' || ch === "'")
+                    for (i++; i < code.length && code[i] !== ch; i += code[i] === '\\' ? 2 : 1); 
+                else if ('([{'.includes(ch)) brackets++;
+                else if (')]}'.includes(ch)) brackets--;
+                else if (ch === '\\' && code[i + 1] === ':' && code[i + 2] !== ':') { open++; i++; } 
+                else if (ch === ':' && code[i + 1] !== ':' && code[i - 1] !== ':' && brackets === 0 && atLineStart(i)) open++;
+                else if (ch === ';' && brackets === 0) {
+                    if (code[i + 1] === undefined || /[\s)\\]/.test(code[i + 1])) { 
+                        if(--open === 0) break; 
+                    } else if (code[i + 1] === ';') i++;
+                }
+            }
+            if(open > 0) excLex("UnclosedBracket", ['\\:'], bl, bc - 3);
+            const was = inRelCrt;
+            inRelCrt = true;
+            const vals = Lexer(code.slice(curPos, i)); // it moves ln and col to where the literal ends
+            inRelCrt = was;
+            output.push({ type: TokenType.SubRel, vals, ln: bl, col: bc - 1 });
+            curPos = i + 1;
+            col++;
+            continue;
+        } else if (curToken === ':' && inRelCrt && ['LineBreak', 'Delimiter', undefined].includes(output.findLast(t => t.type !== 'Space')?.type)) {
             cadd(1);
             nested(":", ";", cadd, 'SubRel');
             continue;
         } else if (curToken === ':' && code[curPos + 1] === ':') {
             cadd(2);
+            const ext: string | undefined = ['+', '=', '-'].includes(code[curPos]) ? code[curPos] : undefined;
+            if (ext) cadd(1);
+            const opaque = !ext && code[curPos] === '!';
+            if(opaque) cadd(1);
+
             const bucket: string[] = [];
             inRelCrt = true;
-            while(code.slice(curPos, curPos + 2) !== "::" && !EOF) {
-                bucket.push(code[curPos]);
-                cadd(1);
+            const [rl, rc] = [ln, col];
+            while(code.slice(curPos, curPos + 2) !== "::" && curPos < code.length) {
+                bucket.push(code[curPos++]);
             }
+            if (curPos >= code.length) excLex("UnclosedBracket", ['::'], rl, rc - 3);
             output.push({
                 type: TokenType.RelCreate,
                 vals: Lexer(bucket.join('')),
-                ln, col
+                ...(ext ? { ext } : {}),
+                ...(opaque ? { opaque } : {}),
+                ln: rl, col: rc - 2
             });
             cadd(2);
             inRelCrt = false;
@@ -202,14 +277,14 @@ export function Lexer(code: string) : Token[] {
             });
             cadd(refName.length + 2);
             continue;
-        }
+        } 
 
         let match = false;
 
         for(const { key, val } of TOKENMAP) {
             if(!lookAheadStr(code, key, curPos)) continue;
             if(/[a-zA-Z]/.test(key) && lookAheadReg(code, /[a-zA-Z]/, curPos).join('') !== key) continue;
-            
+
             output.push({
                 ...val as Token,
                 ln, col
@@ -217,6 +292,7 @@ export function Lexer(code: string) : Token[] {
             cadd(key.length);
             if(key === '\n') { ln++; col = 1; }
             match = true;
+            break;
         }
 
         const litRegex = /[a-zA-Z]/;
@@ -238,15 +314,15 @@ export function Lexer(code: string) : Token[] {
                     val: bucket,
                     ln, col
                 });
-            } else if (bucket === 'nil') {
+            } else if (bucket === 'nil' || bucket === 'lack') {
                 output.push({
-                    type: TokenType.Special,
+                    type: bucket === 'nil' ? TokenType.Nil : TokenType.Lack,
                     val: bucket,
                     ln, col
-                })
+                });
             } else {
                 const toDot: string = lookBehindReg(code, /[^.]/, curPos - 1).join('');
-                const dot: boolean = /^[?\\]+$|^$/g.test(toDot);
+                const dot: boolean = /^[?\\]+$|^$/g.test(toDot) && code[curPos - toDot.length - 1] === '.';
                 if(dot && !ktypes.includes(bucket)) excLex("InexistentKtype", [bucket], ln, col - 1, /[^\s{\[\]]/);
                 if(bucket.length > 0) output.push({
                     type: TokenType[dot ? "KtypeVal" : "Literal"],
@@ -259,11 +335,13 @@ export function Lexer(code: string) : Token[] {
             continue;
         } else if (numRegex.test(curToken)) {
             const bucket = lookAheadReg(code, numRegex, curPos, numRegexNext).join('');
-            const [count, char] = output[output.length - 1] && output[output.length - 1].type === 'Hyphen' ? [1, '-'] : [0, ''];
+            const [count, char] = output[output.length - 1] && output[output.length - 1].type === 'Hyphen' 
+                                                            && code[curPos - 1] === '-' && (code[curPos - 2] && !/[a-z0-9]|['"\]\)]/i.test(code[curPos - 2]))
+                                                            ? [1, '-'] : [0, ''];
             output.splice(output.length - count, count, {
                 type: TokenType.Number,
                 val: char + bucket,
-                ln, col
+                ln, col: col - count
             });
 
             cadd(bucket.length);
@@ -277,4 +355,4 @@ export function Lexer(code: string) : Token[] {
     return output.filter(e => e.type !== 'Space');
 }
 
-export const lexed = Lexer(CODE.replace(/\r|^\n$/gm, ''));
+export const lexed = Lexer(CODE.replace(/\r/g, ''));
