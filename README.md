@@ -93,7 +93,7 @@ Relatives are similar to JS objects, but require more specificity; in JS you can
 
 *These types have more than one parent type making it a merged type (mtype), defined by the compiler
 
-Unclear types: 
+Unintuitive types: 
 - `special` literals are defined by special blocks (ie `rgx number = r{ \d+(\.\d+)? }`) where the character before the curly braces define which type of block should be parsed
   - `uom` stands for unit-of-measurement and `u{ 3kg + 7kg }` is a valid expression
 - `assoc` is an association, which is like an extended version of a hash map eg
