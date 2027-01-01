@@ -28,9 +28,9 @@ if (!input) {
 }
 
 const ROOT = import.meta.dirname!;
-const lexer = `${ROOT}/main/lexer.ts`;
-const parser = `${ROOT}/main/parser/parser.ts`;
-const main = `${ROOT}/main/main.ts`;
+const lexer = `${ROOT}/main/compiler/process/lexer.ts`;
+const parser = `${ROOT}/main/compiler/process/parser.ts`;
+const main = `${ROOT}/main/compiler/process/main.ts`;
 
 let exitCode = 0;
 
