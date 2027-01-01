@@ -1,4 +1,4 @@
-import { OperFEA, PET as P } from "../tokens.ts";
+import { OperFEA, PET as P } from "./tokens.ts";
 
 type TXP = Partial<Record<P | '*', Partial<Record<P | '*', P | '*'>>>> | P;
 
